@@ -100,7 +100,6 @@ function normalizeSettings(v: unknown): Settings {
   const settings: Settings = {
     scheduler: normalizeScheduler(o.scheduler),
     ratingLabel: isStr(o.ratingLabel) && o.ratingLabel.trim() ? o.ratingLabel : d.ratingLabel,
-    tempoStep: int(o.tempoStep, 0, 40, d.tempoStep),
     theme,
   };
   if (isStr(o.lastBackupAt)) settings.lastBackupAt = o.lastBackupAt;

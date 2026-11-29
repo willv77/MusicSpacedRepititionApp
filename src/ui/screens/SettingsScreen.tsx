@@ -140,7 +140,6 @@ export function SettingsScreen() {
       {/* ---------- Logging & appearance ---------- */}
       <h2 class="section-h">Logging &amp; appearance</h2>
       <div class="group">
-        <NumberRow label="Tempo step" hint="Added to the suggested tempo after a strong session" value={st.tempoStep} min={0} max={20} unit="BPM" onChange={(v) => updateSettings({ tempoStep: v })} />
         <div class="field col">
           <span class="label">Rating label</span>
           <Segmented

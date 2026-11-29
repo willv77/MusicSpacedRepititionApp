@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '../src/domain/dates';
-import { DEFAULT_SCHEDULER, recommendInterval, strongStreak, suggestTempo } from '../src/domain/scheduler';
+import { DEFAULT_SCHEDULER, recommendInterval, strongStreak } from '../src/domain/scheduler';
 import type { SchedulerSettings, Session } from '../src/domain/types';
 
 const S = DEFAULT_SCHEDULER;
@@ -126,21 +126,5 @@ describe('recommendInterval', () => {
 
   it('graduates immediately when only 1 strong session is required', () => {
     expect(recommendInterval([], { rating: 9, date: '2026-11-01' }, { ...S, sessionsToGraduate: 1 })).toMatchObject({ reason: 'graduated', days: 2 });
-  });
-});
-
-describe('suggestTempo', () => {
-  it('adds the step after a strong session', () => {
-    expect(suggestTempo([session('2026-11-01', 8, 1, 96)], S, 4)).toBe(100);
-  });
-
-  it('keeps the tempo after a 6–7 and backs off 5% after ≤ 5', () => {
-    expect(suggestTempo([session('2026-11-01', 7, 1, 96)], S, 4)).toBe(96);
-    expect(suggestTempo([session('2026-11-01', 5, 1, 100)], S, 4)).toBe(95);
-  });
-
-  it('uses the latest session that has a tempo, or null if none', () => {
-    expect(suggestTempo([session('2026-11-01', 9, 1, 80), session('2026-11-02', 9, 1, null)], S, 4)).toBe(84);
-    expect(suggestTempo([session('2026-11-01', 9)], S, 4)).toBeNull();
   });
 });

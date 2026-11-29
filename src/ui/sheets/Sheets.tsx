@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { addDays } from '../../domain/dates';
 import { RATING_ANCHORS } from '../../domain/defaults';
-import { recommendInterval, suggestTempo, type Recommendation } from '../../domain/scheduler';
+import { recommendInterval, type Recommendation } from '../../domain/scheduler';
 import type { SchedulerSettings } from '../../domain/types';
 import { today } from '../../data/clock';
 import {
@@ -106,10 +106,9 @@ function RecoBanner({ rec, rating, s, days, onUse }: { rec: Recommendation | nul
 
 export function LogSessionSheet({ taskId }: { taskId: string }) {
   const st = statsById.value.get(taskId);
-  const cfg = settings.value;
-  const s = cfg.scheduler;
+  const s = settings.value.scheduler;
   const t = today.value;
-  const [tempo, setTempo] = useState<number | null>(() => (st ? suggestTempo(st.sessions, s, cfg.tempoStep) : null));
+  const [tempo, setTempo] = useState<number | null>(() => st?.lastTempo ?? null);
   const [rating, setRating] = useState<number | null>(null);
   const [manualDays, setManualDays] = useState<number | null>(null);
   const [note, setNote] = useState('');
@@ -121,7 +120,6 @@ export function LogSessionSheet({ taskId }: { taskId: string }) {
   const goal = s.sessionsToGraduate;
   const recent = [...st.sessions].reverse().slice(0, 3);
   const last = st.last;
-  const suggested = suggestTempo(st.sessions, s, cfg.tempoStep);
 
   const save = () => {
     if (rating == null || !rec) return;
@@ -205,9 +203,7 @@ export function LogSessionSheet({ taskId }: { taskId: string }) {
           <span class="label">
             Tempo
             <small>
-              {st.lastTempo != null
-                ? `last ${st.lastTempo} · best ${st.bestTempo}${suggested != null && suggested !== st.lastTempo ? ` · suggested ${suggested}` : ''}`
-                : 'optional — leave blank if not applicable'}
+              {st.lastTempo != null ? `last ${st.lastTempo} · best ${st.bestTempo}` : 'optional — leave blank if not applicable'}
             </small>
           </span>
           <Stepper label="Tempo in BPM" value={tempo} onChange={setTempo} min={10} max={400} unit="BPM" allowEmpty emptyStart={st.lastTempo ?? 60} />

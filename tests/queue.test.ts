@@ -70,6 +70,14 @@ describe('helpers', () => {
     expect(practiceStreak([...list, sess('a', TODAY)], TODAY)).toBe(4);
     expect(practiceStreak(list, '2026-11-25')).toBe(0);
   });
+
+  it('uses the latest logged tempo as-is, regardless of rating', () => {
+    const withTempo = (date: string, rating: number, tempo: number | null): Session => ({ ...sess('a', date, rating), tempo });
+    const stats = (list: Session[]) => computeAllStats(data([task('a', TODAY)], list), TODAY)[0];
+    expect(stats([withTempo('2026-11-20', 10, 96)]).lastTempo).toBe(96);
+    expect(stats([withTempo('2026-11-20', 3, 100)]).lastTempo).toBe(100);
+    expect(stats([withTempo('2026-11-20', 9, 92), withTempo('2026-11-21', 4, 88), withTempo('2026-11-22', 9, null)])).toMatchObject({ lastTempo: 88, bestTempo: 92 });
+  });
 });
 
 describe('buildSampleData', () => {

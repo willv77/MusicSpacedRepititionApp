@@ -4,7 +4,6 @@ import type { AppData, Settings } from './types';
 export const DEFAULT_SETTINGS: Settings = {
   scheduler: { ...DEFAULT_SCHEDULER },
   ratingLabel: 'Difficulty',
-  tempoStep: 4,
   theme: 'system',
 };
 

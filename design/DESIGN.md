@@ -165,13 +165,9 @@ export function recommendInterval(history, draft, s): Recommendation {
 - **Queue order:** overdue tasks first, sorted by *overdue ÷ interval* (a task 2 days late on a 1-day interval is more urgent than one 2 days late on a 30-day interval). Then due today, with Learning tasks before Graduated. Practice Mode (Option B) can shuffle this order for interleaving.
 - **Day rollover:** standalone apps resume without reloading, so recompute `today` on `visibilitychange` and `focus`.
 
-### 4.6 Suggested tempo
+### 4.6 Tempo
 
-The tempo field is prefilled with a **suggestion** and the last and best tempo are shown next to it. The suggestion is based on the most recent session that has a tempo:
-
-- Rated ≥ 8 → last tempo **+4 BPM** (the step is configurable in Settings).
-- 6–7 → same tempo.
-- ≤ 5 → **−5%**.
+The tempo field is prefilled with the **last tempo** (from the most recent session that has one), and the last and best tempo are shown next to it. The app never raises or lowers the tempo based on the rating; only you change it.
 
 ### 4.7 Test mode (desktop only)
 
@@ -214,7 +210,6 @@ interface Session {
 interface Settings {
   scheduler: SchedulerSettings; // strongRating 8, sessionsToGraduate 5, countOnePerDay, growthAt8/9/10, min/max days
   ratingLabel: string;       // 'Difficulty' | 'How did it go?'
-  tempoStep: number;         // BPM added to the suggested tempo after a strong session
   theme: 'system' | 'light' | 'dark';
   lastBackupAt?: ISODateTime;
 }
@@ -282,7 +277,7 @@ WkvPracticeApp/
 │  ├─ domain/                 # pure TS, no DOM → unit-tested
 │  │  ├─ types.ts
 │  │  ├─ dates.ts             # LocalDate helpers: addDays(), daysBetween(), toLocalDate()
-│  │  ├─ scheduler.ts         # strongStreak(), recommendInterval(), suggestTempo()
+│  │  ├─ scheduler.ts         # strongStreak(), recommendInterval()
 │  │  ├─ queue.ts             # computeStats(), buildToday(), practiceStreak()
 │  │  ├─ defaults.ts          # default settings, rating anchors
 │  │  └─ sample.ts            # Test-mode demo data (generated with the real scheduler)
@@ -460,7 +455,7 @@ If you want something on your phone this week, **D** is the quickest MVP: the do
 
 | Layer | Tool | What | Status |
 |---|---|---|---|
-| Domain (pure) | **Vitest** | `strongStreak` (consecutive, one-per-day), `recommendInterval` (every row of the §4.4 table, reset, late/same-day base, clamping), `suggestTempo`, `buildToday` grouping/ordering, `practiceStreak`, date math across month/leap/DST boundaries, sample data consistent with the scheduler. | ✅ `npm test` |
+| Domain (pure) | **Vitest** | `strongStreak` (consecutive, one-per-day), `recommendInterval` (every row of the §4.4 table, reset, late/same-day base, clamping), `buildToday` grouping/ordering, `practiceStreak`, date math across month/leap/DST boundaries, sample data consistent with the scheduler. | ✅ `npm test` |
 | Data | Vitest (in-memory `Storage`) | Store actions (add/log/edit/delete/archive), due-date recomputation, persistence, unreadable-data handling, migrations/validation, backup round-trip, merge, invalid-file rejection, `isDesktop()` gating of Test mode. | ✅ `npm test` (40 tests total) |
 | UI smoke | Browser walkthrough of the production build served under `/WkvPracticeApp/` | Test mode + date picker, sample data, logging through graduation → growth → reset, manual override, new/edit/archive/delete task, edit session, export, import (merge, replace, invalid), update prompt, offline reload with the server stopped, 375 px layout. | ✅ manual (automating it with Playwright WebKit is a future option) |
 | Device | Manual checklist | Install from Pages URL, offline launch (airplane mode), update prompt after redeploy, safe areas/notch, keyboard behavior, dark mode, export to Files and re-import. | ⏳ after first deploy |
@@ -469,7 +464,7 @@ If you want something on your phone this week, **D** is the quickest MVP: the do
 
 | Version | Scope |
 |---|---|
-| **v0.1** ✅ | Option A: Today queue, Tasks (search, Active/Due/Archived), Task detail with chart, History, Log Session with history and live recommendation, suggested tempo, notes, edit/delete sessions, archive, export/import, scheduler settings, backup reminder, light/dark, PWA install and offline, desktop Test mode |
+| **v0.1** ✅ | Option A: Today queue, Tasks (search, Active/Due/Archived), Task detail with chart, History, Log Session with history and live recommendation, last tempo prefilled, notes, edit/delete sessions, archive, export/import, scheduler settings, backup reminder, light/dark, PWA install and offline, desktop Test mode |
 | **v0.1.1** ✅ | New app icon (*03 Spaced Staff*), opt-in app icon badge with today's due count |
 | **v0.2** | Snooze/skip ("not today" without logging), swipe-to-dismiss sheets |
 | **v0.3** | Practice Mode (B): metronome with `audioSession` fix, tap tempo, timer, wake lock, interleaved queue |
@@ -490,7 +485,7 @@ If you want something on your phone this week, **D** is the quickest MVP: the do
 3. **Separate "how well" from "how fast".** A 9 at 60 BPM isn't a 9 at 120 BPM. Consider an optional **target tempo** per task. Show "% of target" and only count 8+ sessions *at or near target* toward graduation (a setting).
 4. **Count at most one strong session per day.** The benefit comes from the spacing. Five good repetitions in one evening are still one day of memory. *(Implemented: the "One per day" setting, on by default.)*
 5. **Make lapses visible.** With the consecutive rule, a single bad day on a graduated piece puts it back on daily practice. That's strict but honest, and the Log sheet says so before you save ("below 8 ends the 6-session streak"). If it turns out too punishing, a future setting could allow one "grace" session.
-6. **Make logging near-zero effort:** tempo prefilled (suggested), rating one tap, days prefilled with the recommendation. Friction is the #1 reason practice logs get abandoned.
+6. **Make logging near-zero effort:** tempo prefilled (last tempo), rating one tap, days prefilled with the recommendation. Friction is the #1 reason practice logs get abandoned.
 7. **Show the last note when you start a task** ("m. 6: use 3rd finger"). It's the most useful bit of history, and cheap to add.
 8. **Interleave.** Mixing tasks in one session (rather than finishing one, then the next) tends to improve long-term retention of motor skills. Practice Mode can shuffle the due queue.
 9. **Keep the queue humane.** Cap the daily list (e.g. a 20-minute budget), let overdue tasks spill over without guilt, and offer *practice ahead* for tomorrow's tasks on a free day.

@@ -48,8 +48,6 @@ export type ThemeSetting = 'system' | 'light' | 'dark';
 export interface Settings {
   scheduler: SchedulerSettings;
   ratingLabel: string;
-  /** BPM added to the suggested tempo after a strong session. */
-  tempoStep: number;
   theme: ThemeSetting;
   lastBackupAt?: ISODateTime;
 }

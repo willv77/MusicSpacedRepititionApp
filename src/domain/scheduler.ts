@@ -88,18 +88,3 @@ export function recommendInterval(
   const days = clamp(Math.round(baseDays * factor), s.minGraduatedDays, s.maxIntervalDays);
   return { days, reason: previousStreak < goal ? 'graduated' : 'growing', streak, previousStreak, factor, baseDays };
 }
-
-/**
- * Tempo to prefill for the next session, based on the most recent session that has a tempo:
- * strong → +step BPM, rated ≤ 5 → −5%, otherwise the same tempo.
- */
-export function suggestTempo(history: readonly Session[], s: SchedulerSettings, step: number): number | null {
-  for (let i = history.length - 1; i >= 0; i--) {
-    const x = history[i];
-    if (x.tempo == null) continue;
-    if (x.rating >= s.strongRating) return x.tempo + step;
-    if (x.rating <= 5) return Math.max(1, Math.round(x.tempo * 0.95));
-    return x.tempo;
-  }
-  return null;
-}
