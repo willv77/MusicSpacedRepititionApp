@@ -111,6 +111,7 @@ export interface LogSessionInput {
   intervalDays: number;
   recommendedDays: number;
   note?: string;
+  deep?: boolean;
 }
 
 export function logSession(input: LogSessionInput): Session {
@@ -125,19 +126,23 @@ export function logSession(input: LogSessionInput): Session {
     intervalDays: Math.max(1, Math.round(input.intervalDays)),
     recommendedDays: input.recommendedDays,
     ...(note ? { note } : {}),
+    ...(input.deep ? { deep: true as const } : {}),
   };
   commit(recomputeDue({ ...data.value, sessions: [...data.value.sessions, session] }, [input.taskId]));
   return session;
 }
 
-export type SessionPatch = Partial<Pick<Session, 'tempo' | 'rating' | 'intervalDays' | 'note'>>;
+export type SessionPatch = Partial<Pick<Session, 'tempo' | 'rating' | 'intervalDays' | 'note'>> & { deep?: boolean };
 
 export function updateSession(id: string, patch: SessionPatch): void {
   const target = data.value.sessions.find((s) => s.id === id);
   if (!target) return;
   const sessions = data.value.sessions.map((s) => {
     if (s.id !== id) return s;
-    const next: Session = { ...s, ...patch };
+    const { deep, ...rest } = patch;
+    const next: Session = { ...s, ...rest };
+    if (deep === true) next.deep = true;
+    else if (deep === false) delete next.deep;
     if (patch.intervalDays !== undefined) next.intervalDays = Math.max(1, Math.round(patch.intervalDays));
     if ('note' in patch) {
       const note = patch.note?.trim();

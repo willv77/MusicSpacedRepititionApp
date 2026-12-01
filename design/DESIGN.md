@@ -69,6 +69,7 @@ It is hosted as a static site on GitHub Pages from the `docs/` folder and instal
 | F12 | Session notes ✅; tags, target tempo, snooze/skip, calendar heatmap. | later |
 | F13 | **Test mode (desktop only):** pick a simulated "today" with a calendar picker to see how the schedule plays out on future days. | ✅ v0.1 |
 | F14 | **App icon badge** with the number of tasks due or overdue today (opt-in; needs notification permission on iPhone). | ✅ v0.1.1 |
+| F15 | **Deep practice** checkbox when logging or editing a session (an extra-long session of 20+ min). History charts mark those sessions with a red vertical line, and session lists with a red **Deep** badge, so you can see whether ratings jump a few days later. | ✅ v0.1.3 |
 
 ### Non-functional
 
@@ -205,6 +206,7 @@ interface Session {
   intervalDays: number;      // what you chose
   recommendedDays: number;   // what the app suggested (shows how often you override → tune settings)
   note?: string;             // optional short note, shown next time you log
+  deep?: true;               // extra-long (20+ min) session; stored only when set, shown as a red line on charts and a red "Deep" badge in lists
 }
 
 interface Settings {
@@ -466,6 +468,7 @@ If you want something on your phone this week, **D** is the quickest MVP: the do
 |---|---|
 | **v0.1** ✅ | Option A: Today queue, Tasks (search, Active/Due/Archived), Task detail with chart, History, Log Session with history and live recommendation, last tempo prefilled, notes, edit/delete sessions, archive, export/import, scheduler settings, backup reminder, light/dark, PWA install and offline, desktop Test mode |
 | **v0.1.1** ✅ | New app icon (*03 Spaced Staff*), opt-in app icon badge with today's due count |
+| **v0.1.3** ✅ | Deep practice flag on sessions, shown as a red vertical line on history charts and a red "Deep" badge in session lists |
 | **v0.2** | Snooze/skip ("not today" without logging), swipe-to-dismiss sheets |
 | **v0.3** | Practice Mode (B): metronome with `audioSession` fix, tap tempo, timer, wake lock, interleaved queue |
 | **later** | Tags/collections, target tempo per task, calendar heatmap, interval fuzzing/load balancing, IndexedDB if data grows |

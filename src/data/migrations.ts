@@ -74,6 +74,7 @@ function normalizeSession(v: unknown, i: number): Session {
     recommendedDays: int(v.recommendedDays, 1, 3650, intervalDays),
   };
   if (isStr(v.note) && v.note.trim()) session.note = v.note;
+  if (v.deep === true) session.deep = true;
   return session;
 }
 

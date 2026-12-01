@@ -27,6 +27,8 @@ export interface Session {
   /** Days the app recommended at the time of logging. */
   recommendedDays: number;
   note?: string;
+  /** Extra-long focused session (20+ min). Stored only when true. */
+  deep?: true;
 }
 
 export interface SchedulerSettings {

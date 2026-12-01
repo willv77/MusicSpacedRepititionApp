@@ -2,7 +2,7 @@ import { toLocalDate } from '../../domain/dates';
 import { today } from '../../data/clock';
 import { settings, statsById } from '../../data/store';
 import { ChevronLeft } from '../components/Icons';
-import { HistoryChart, Pips } from '../components/controls';
+import { DeepBadge, HistoryChart, Pips } from '../components/controls';
 import { dueLabel, fullDate, plural, shortDate, tempoText } from '../format';
 import { navigate, type TabName } from '../router';
 import { openSheet } from '../sheetState';
@@ -112,7 +112,10 @@ export function TaskDetailScreen({ id, from }: { id: string; from: TabName }) {
           <div class="group">
             {newestFirst.map((x) => (
               <button type="button" key={x.id} class="hrow" onClick={() => openSheet({ kind: 'editSession', sessionId: x.id })}>
-                <span>{shortDate(x.date)}</span>
+                <span>
+                  {shortDate(x.date)}
+                  {x.deep && <DeepBadge />}
+                </span>
                 <span>{tempoText(x.tempo)}</span>
                 <span>
                   <span class={`rate${x.rating >= s.strongRating ? ' good' : ''}`}>{x.rating}</span>

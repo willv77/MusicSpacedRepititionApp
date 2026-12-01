@@ -68,6 +68,21 @@ describe('store', () => {
     expect(data.value.tasks[0].dueDate).toBe('2026-11-21'); // no sessions left → due "today"
   });
 
+  it('persists the deep practice flag and clears it on edit', () => {
+    const t = addTask('Etude')!;
+    const plain = logSession({ taskId: t.id, tempo: 60, rating: 6, intervalDays: 1, recommendedDays: 1, deep: false });
+    const deep = logSession({ taskId: t.id, tempo: 60, rating: 6, intervalDays: 1, recommendedDays: 1, deep: true });
+    expect('deep' in plain).toBe(false);
+
+    const reloaded = () => new LocalStorageRepository(storage).load()!.sessions;
+    expect(reloaded().find((s) => s.id === deep.id)?.deep).toBe(true);
+
+    updateSession(plain.id, { deep: true });
+    updateSession(deep.id, { deep: false });
+    expect(reloaded().find((s) => s.id === plain.id)?.deep).toBe(true);
+    expect('deep' in reloaded().find((s) => s.id === deep.id)!).toBe(false);
+  });
+
   it('archiving hides a task from Today; deleting removes its sessions', () => {
     const t = addTask('Arpeggios')!;
     logSession({ taskId: t.id, tempo: null, rating: 7, intervalDays: 1, recommendedDays: 1 });

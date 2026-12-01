@@ -876,6 +876,13 @@ button.row:active {
   opacity: 0.6;
 }
 
+.chart .deep {
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
 .chart text {
   fill: var(--label2);
   font-size: 9px;
@@ -884,7 +891,8 @@ button.row:active {
 
 .legend {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 2px 14px;
   font-size: 0.65rem;
   color: var(--label2);
   padding: 4px 2px 6px;
@@ -905,6 +913,13 @@ button.row:active {
   height: 8px;
   width: 6px;
   background: var(--green);
+}
+
+.legend span.deep::before {
+  height: 10px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--red);
 }
 
 .hrow {
@@ -938,6 +953,22 @@ button.hrow:active {
   display: block;
   font-size: 0.7rem;
   color: var(--label2);
+}
+
+.badge-deep {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--red-fg);
+  background: var(--red-bg);
+  padding: 1px 5px;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  vertical-align: 1px;
 }
 
 .hrow .note-line {
@@ -998,6 +1029,20 @@ button.hrow:active {
   font-size: 0.7rem;
   color: var(--label2);
   margin-top: 1px;
+}
+
+.check-field {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.checkbox {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--red);
+  cursor: pointer;
 }
 
 .stepper {

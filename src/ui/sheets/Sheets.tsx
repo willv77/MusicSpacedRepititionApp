@@ -16,7 +16,7 @@ import {
   updateSession,
   updateTaskDescription,
 } from '../../data/store';
-import { HistoryChart, Pips, RatingPicker, Sheet, Stepper } from '../components/controls';
+import { DeepBadge, HistoryChart, Pips, RatingPicker, Sheet, Stepper } from '../components/controls';
 import { confirmDestructive, showToast } from '../feedback';
 import { agoLabel, dueLabel, fullDate, plural, shortDate, tempoText } from '../format';
 import { navigate, openTask, route } from '../router';
@@ -43,6 +43,18 @@ function RatingField({ value, onChange, strong }: { value: number | null; onChan
         {value != null ? `${value} · ${RATING_ANCHORS[value]}` : ' '}
       </span>
     </div>
+  );
+}
+
+function DeepPracticeField({ checked, onChange, hint }: { checked: boolean; onChange: (v: boolean) => void; hint: string }) {
+  return (
+    <label class="field check-field">
+      <span class="label">
+        Deep practice
+        <small>{hint}</small>
+      </span>
+      <input type="checkbox" class="checkbox" checked={checked} onChange={(e) => onChange(e.currentTarget.checked)} />
+    </label>
   );
 }
 
@@ -112,6 +124,7 @@ export function LogSessionSheet({ taskId }: { taskId: string }) {
   const [rating, setRating] = useState<number | null>(null);
   const [manualDays, setManualDays] = useState<number | null>(null);
   const [note, setNote] = useState('');
+  const [deep, setDeep] = useState(false);
 
   if (!st) return null;
 
@@ -123,7 +136,7 @@ export function LogSessionSheet({ taskId }: { taskId: string }) {
 
   const save = () => {
     if (rating == null || !rec) return;
-    logSession({ taskId, tempo, rating, intervalDays: days, recommendedDays: rec.days, note });
+    logSession({ taskId, tempo, rating, intervalDays: days, recommendedDays: rec.days, note, deep });
     closeSheet();
     showToast(`Logged · next practice ${shortDate(addDays(t, days))}`);
   };
@@ -184,6 +197,7 @@ export function LogSessionSheet({ taskId }: { taskId: string }) {
               <div class="hrow" key={x.id}>
                 <span>
                   {shortDate(x.date)}
+                  {x.deep && <DeepBadge />}
                   <span class="sub">{agoLabel(x.date, t)}</span>
                 </span>
                 <span>{tempoText(x.tempo)}</span>
@@ -208,6 +222,7 @@ export function LogSessionSheet({ taskId }: { taskId: string }) {
           </span>
           <Stepper label="Tempo in BPM" value={tempo} onChange={setTempo} min={10} max={400} unit="BPM" allowEmpty emptyStart={st.lastTempo ?? 60} />
         </div>
+        <DeepPracticeField checked={deep} onChange={setDeep} hint="extra-long session today · 20+ min" />
         <RatingField value={rating} onChange={setRating} strong={s.strongRating} />
         <div class="field">
           <span class="label">
@@ -347,10 +362,11 @@ export function EditSessionSheet({ sessionId }: { sessionId: string }) {
   const [rating, setRating] = useState<number>(session?.rating ?? 5);
   const [days, setDays] = useState<number>(session?.intervalDays ?? 1);
   const [note, setNote] = useState(session?.note ?? '');
+  const [deep, setDeep] = useState(session?.deep === true);
   if (!session) return null;
 
   const save = () => {
-    updateSession(sessionId, { tempo, rating, intervalDays: days, note });
+    updateSession(sessionId, { tempo, rating, intervalDays: days, note, deep });
     closeSheet();
     showToast('Session updated');
   };
@@ -378,6 +394,7 @@ export function EditSessionSheet({ sessionId }: { sessionId: string }) {
           <span class="label">Tempo</span>
           <Stepper label="Tempo in BPM" value={tempo} onChange={setTempo} min={10} max={400} unit="BPM" allowEmpty emptyStart={60} />
         </div>
+        <DeepPracticeField checked={deep} onChange={setDeep} hint="extra-long session · 20+ min" />
         <RatingField value={rating} onChange={setRating} strong={s.strongRating} />
         <div class="field">
           <span class="label">

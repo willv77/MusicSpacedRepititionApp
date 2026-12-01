@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Session } from '../../domain/types';
 import { dueCount } from '../../data/store';
+import { shortDate } from '../format';
 import { navigate, type TabName } from '../router';
 import { CalendarIcon, ClockIcon, ListIcon, SlidersIcon } from './Icons';
 
@@ -18,6 +19,14 @@ export function Pips({ streak, goal }: { streak: number; goal: number }) {
     </span>
   );
 }
+
+// ---------- Deep practice badge (matches the red line on charts) ----------
+
+export const DeepBadge = () => (
+  <span class="badge-deep" title="Deep practice">
+    Deep
+  </span>
+);
 
 // ---------- Stepper: −/+ with typed entry and hold-to-repeat ----------
 
@@ -187,19 +196,21 @@ export function HistoryChart({ sessions, strongRating, maxSessions = 12 }: { ses
   const lastPt = pts.at(-1);
   const first = tempos[0];
   const lastT = tempos.at(-1);
+  const deepDates = list.filter((s) => s.deep).map((s) => shortDate(s.date));
 
   return (
     <div class="chart">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`Last ${list.length} sessions. ${tempos.length ? `Tempo ${first} to ${lastT} BPM.` : ''} Ratings ${list.map((s) => s.rating).join(', ')}.`}
+        aria-label={`Last ${list.length} sessions. ${tempos.length ? `Tempo ${first} to ${lastT} BPM.` : ''} Ratings ${list.map((s) => s.rating).join(', ')}.${deepDates.length ? ` Deep practice ${deepDates.join(', ')}.` : ''}`}
       >
         <line class="thr" x1="0" x2={W} y1={thrY} y2={thrY} />
         {list.map((s, i) => {
           const h = Math.max(3, (s.rating / 10) * barMax);
           return <rect key={s.id} class={`bar${s.rating >= strongRating ? ' good' : ''}`} x={cx(i) - barW / 2} y={base - h} width={barW} height={h} rx="3" />;
         })}
+        {list.map((s, i) => s.deep && <line key={`deep-${s.id}`} class="deep" x1={cx(i)} x2={cx(i)} y1="0" y2={base} />)}
         {pts.length > 1 && <polyline class="line" points={pts.map((p) => `${p.x},${p.y}`).join(' ')} />}
         {pts.map((p, i) => (
           <circle key={i} class={`pt${i === pts.length - 1 ? ' last' : ''}`} cx={p.x} cy={p.y} r={i === pts.length - 1 ? 3.5 : 3} />
@@ -213,6 +224,7 @@ export function HistoryChart({ sessions, strongRating, maxSessions = 12 }: { ses
       <div class="legend">
         {tempos.length > 0 && <span>{first === lastT ? `Tempo ${lastT} BPM` : `Tempo ${first} → ${lastT} BPM`}</span>}
         <span class="bars">Rating (green = {strongRating}+)</span>
+        {deepDates.length > 0 && <span class="deep">Deep practice</span>}
       </div>
     </div>
   );
